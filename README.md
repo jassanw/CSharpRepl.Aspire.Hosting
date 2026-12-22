@@ -10,13 +10,13 @@ This is an independent community integration. The package contains no CSharpRepl
 
 Use the .NET 11 SDK, an Aspire 17 AppHost targeting .NET 11, and a local .NET 11 target process. The connector needs a local filesystem path. Containers and remote hosts are outside the scope of this preview.
 
-1. Add the package to your **AppHost** project. You can also [install a local package](#install-a-local-package).
+1. In the **AppHost** directory, install the preview from NuGet.org or [use a local package](#install-a-local-package).
 
    ```shell
    dotnet package add CSharpRepl.Aspire.Hosting --version 0.1.0-preview.1
    ```
 
-2. Call `WithCSharpRepl()` on each project you want to inspect.
+2. Call `WithCSharpRepl()` on each project you want to inspect. This marks the project for inspection. The connector stays off until you enable it.
 
    ```csharp
    var builder = DistributedApplication.CreateBuilder(args);
@@ -49,17 +49,18 @@ Use the .NET 11 SDK, an Aspire 17 AppHost targeting .NET 11, and a local .NET 11
 | `CSharpRepl:Enabled` | `false` | Enables marked resources for local runs only. Publish mode always skips the hook. |
 | `CSharpRepl:HookPath` | Unset | Overrides discovery with an absolute path to a trusted `CSharpRepl.InjectedHook.dll`. Keep the complete connector directory together. |
 
-You can override these settings for a single resource. For example, use a separate flag for one app.
+To enable the connector on every local run of one app, set `Enabled` in code. This overrides the configuration setting for everyone who runs this AppHost in `Development` or `Local`.
 
 ```csharp
 builder.AddDotnetProject("api", "../Api/Api.csproj")
-    .WithCSharpRepl(options =>
-    {
-        options.Enabled = bool.TryParse(builder.Configuration["InspectApi"], out var enabled) && enabled;
-    });
+    .WithCSharpRepl(options => options.Enabled = true);
 ```
 
-Automatic discovery uses the official CSharpRepl 0.9.4 tool from NuGet.org. The first run needs network access. The integration reads the hook path from `connect init --shell pwsh` without executing its output. You don't need PowerShell.
+## How the AppHost finds the connector
+
+The AppHost runs CSharpRepl 0.9.4 from NuGet.org. The first run needs network access. The integration reads the hook path from `connect init --shell pwsh` without executing its output. You don't need PowerShell.
+
+This release pins the tool version because it depends on the command output and loads the connector into your process. Use the same version for `connect`. If you supply your own hook path, use the tool version that provided that hook.
 
 The integration appends the connector to existing string values of `DOTNET_STARTUP_HOOKS` and `ASPNETCORE_HOSTINGSTARTUPASSEMBLIES`. It rejects unresolved values for those two variables.
 
@@ -81,7 +82,7 @@ Build the package or download the `.nupkg` from [GitHub Releases](https://github
 
 ```shell
 dotnet package add CSharpRepl.Aspire.Hosting --version 0.1.0-preview.1 --no-restore
-dotnet restore -p:RestoreAdditionalProjectSources=/path/to/artifacts
+dotnet restore "-p:RestoreAdditionalProjectSources=/path/to/artifacts"
 ```
 
 ## License

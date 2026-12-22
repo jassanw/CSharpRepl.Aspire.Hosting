@@ -4,21 +4,26 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <DebugType>embedded</DebugType>
+    <EnablePackageValidation>true</EnablePackageValidation>
     <PackageId>CSharpRepl.Aspire.Hosting</PackageId>
     <Version>0.1.0-preview.1</Version>
     <Authors>Jassan Wirth</Authors>
+    <Copyright>Copyright (c) 2026 Jassan Wirth</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/jassanw/CSharpRepl.Aspire.Hosting</PackageProjectUrl>
     <RepositoryUrl>https://github.com/jassanw/CSharpRepl.Aspire.Hosting</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <Description>Call WithCSharpRepl() in your Aspire AppHost to inspect a running .NET app. The AppHost loads the connector on demand without a global CSharpRepl installation.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>aspire;hosting;csharprepl</PackageTags>
+    <PackageTags>aspire;apphost;hosting;csharprepl;repl;dotnet;diagnostics</PackageTags>
+    <PackageReleaseNotes>First preview for Aspire 17 and .NET 11. Connect to selected local apps without installing CSharpRepl globally. The connector stays off until you enable it.</PackageReleaseNotes>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <PackageReference Include="Aspire.Hosting" Version="17.0.0" />
+    <!-- Aspire 17.0.0 allows earlier versions affected by GHSA-r5w3-c3gf-w53h. -->
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>

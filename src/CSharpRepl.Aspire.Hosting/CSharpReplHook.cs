@@ -4,6 +4,9 @@ namespace Aspire.Hosting;
 
 internal static class CSharpReplHook
 {
+    // Discovery parses this tool's output and loads its connector into the target process.
+    private const string ToolPackage = "CSharpRepl@0.9.4";
+
     public static async Task<string> ResolveAsync(string? hookPath, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -26,7 +29,7 @@ internal static class CSharpReplHook
         {
             ArgumentList =
             {
-                "tool", "exec", "CSharpRepl@0.9.4", "--source", "https://api.nuget.org/v3/index.json",
+                "tool", "exec", ToolPackage, "--source", "https://api.nuget.org/v3/index.json",
                 "--", "connect", "init", "--shell", "pwsh"
             },
             UseShellExecute = false,
