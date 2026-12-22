@@ -1,5 +1,8 @@
 # CSharpRepl.Aspire.Hosting
 
+[![NuGet version](https://img.shields.io/nuget/v/CSharpRepl.Aspire.Hosting?logo=nuget&color=004880)](https://www.nuget.org/packages/CSharpRepl.Aspire.Hosting/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jassanw/CSharpRepl.Aspire.Hosting/blob/main/LICENSE)
+
 Connect [CSharpRepl](https://github.com/waf/CSharpRepl) to a local .NET app that Aspire starts. Your AppHost locates the connector with `dotnet tool exec`. You don't need a global tool installation.
 
 This is an independent community integration. The package contains no CSharpRepl binaries. CSharpRepl is available under [MPL 2.0](https://github.com/waf/CSharpRepl).
@@ -13,7 +16,7 @@ Use an Aspire 17 AppHost and local apps targeting .NET 10 or .NET 11. Install th
 1. In the **AppHost** directory, install the package from NuGet.org or [use a local package](#install-a-local-package).
 
    ```shell
-   dotnet package add CSharpRepl.Aspire.Hosting --version 1.1.0
+   dotnet package add CSharpRepl.Aspire.Hosting
    ```
 
 2. Call `WithCSharpRepl()` on each project you want to inspect. This marks the project for inspection. The connector stays off until you enable it.
@@ -108,10 +111,10 @@ dotnet pack src/CSharpRepl.Aspire.Hosting -c Release -o artifacts
 
 ## Install a local package
 
-Build the package or download the `.nupkg` from [GitHub Releases](https://github.com/jassanw/CSharpRepl.Aspire.Hosting/releases). Run these commands in your AppHost directory. Replace the example path with the directory that contains the package.
+Build the package or download the `.nupkg` from [GitHub Releases](https://github.com/jassanw/CSharpRepl.Aspire.Hosting/releases). Run these commands in your AppHost directory. Replace `<version>` with the version in the package filename and `/path/to/artifacts` with its directory.
 
 ```shell
-dotnet package add CSharpRepl.Aspire.Hosting --version 1.1.0 --no-restore
+dotnet package add CSharpRepl.Aspire.Hosting --version "<version>" --no-restore
 dotnet restore "-p:RestoreAdditionalProjectSources=/path/to/artifacts"
 ```
 
