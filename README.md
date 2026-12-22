@@ -8,12 +8,12 @@ This is an independent community integration. The package contains no CSharpRepl
 
 ## Connect to your app
 
-Use the .NET 11 SDK, an Aspire 17 AppHost targeting .NET 11, and a local .NET 11 target process. The connector needs a local filesystem path. Containers and remote hosts are outside the scope of this preview.
+Use the .NET 11 SDK, an Aspire 17 AppHost targeting .NET 11, and a local .NET 11 target process. The connector needs a local filesystem path. Use the connector with local processes only. Containers and remote hosts are unsupported.
 
-1. In the **AppHost** directory, install the preview from NuGet.org or [use a local package](#install-a-local-package).
+1. In the **AppHost** directory, install the package from NuGet.org or [use a local package](#install-a-local-package).
 
    ```shell
-   dotnet package add CSharpRepl.Aspire.Hosting --version 0.1.0-preview.1
+   dotnet package add CSharpRepl.Aspire.Hosting --version 1.0.0
    ```
 
 2. Call `WithCSharpRepl()` on each project you want to inspect. This marks the project for inspection. The connector stays off until you enable it.
@@ -81,7 +81,7 @@ dotnet pack src/CSharpRepl.Aspire.Hosting -c Release -o artifacts
 Build the package or download the `.nupkg` from [GitHub Releases](https://github.com/jassanw/CSharpRepl.Aspire.Hosting/releases). Run these commands in your AppHost directory. Replace the example path with the directory that contains the package.
 
 ```shell
-dotnet package add CSharpRepl.Aspire.Hosting --version 0.1.0-preview.1 --no-restore
+dotnet package add CSharpRepl.Aspire.Hosting --version 1.0.0 --no-restore
 dotnet restore "-p:RestoreAdditionalProjectSources=/path/to/artifacts"
 ```
 

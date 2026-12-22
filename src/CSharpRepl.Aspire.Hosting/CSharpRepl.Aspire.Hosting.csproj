@@ -7,7 +7,7 @@
     <DebugType>embedded</DebugType>
     <EnablePackageValidation>true</EnablePackageValidation>
     <PackageId>CSharpRepl.Aspire.Hosting</PackageId>
-    <Version>0.1.0-preview.1</Version>
+    <Version>1.0.0</Version>
     <Authors>Jassan Wirth</Authors>
     <Copyright>Copyright (c) 2026 Jassan Wirth</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -17,7 +17,7 @@
     <Description>Call WithCSharpRepl() in your Aspire AppHost to inspect a running .NET app. The AppHost loads the connector on demand without a global CSharpRepl installation.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>aspire;apphost;hosting;csharprepl;repl;dotnet;diagnostics</PackageTags>
-    <PackageReleaseNotes>First preview for Aspire 17 and .NET 11. Connect to selected local apps without installing CSharpRepl globally. The connector stays off until you enable it.</PackageReleaseNotes>
+    <PackageReleaseNotes>First stable release for Aspire 17 and .NET 11. Connect to selected local apps without installing CSharpRepl globally. The connector stays off until you enable it.</PackageReleaseNotes>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
