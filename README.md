@@ -10,7 +10,12 @@ This is an independent community integration. The package contains no CSharpRepl
 
 Use the .NET 11 SDK, an Aspire 17 AppHost targeting .NET 11, and a local .NET 11 target process. The connector needs a local filesystem path. Containers and remote hosts are outside the scope of this preview.
 
-1. Add `CSharpRepl.Aspire.Hosting` to your **AppHost** project. For a local build, follow [Build the package](#build-the-package).
+1. Add the package to your **AppHost** project. You can also [install a local package](#install-a-local-package).
+
+   ```shell
+   dotnet package add CSharpRepl.Aspire.Hosting --version 0.1.0-preview.1
+   ```
+
 2. Call `WithCSharpRepl()` on each project you want to inspect.
 
    ```csharp
@@ -56,7 +61,9 @@ builder.AddDotnetProject("api", "../Api/Api.csproj")
 
 Automatic discovery uses the official CSharpRepl 0.9.4 tool from NuGet.org. The first run needs network access. The integration reads the hook path from `connect init --shell pwsh` without executing its output. You don't need PowerShell.
 
-The integration appends the connector to existing string values of `DOTNET_STARTUP_HOOKS` and `ASPNETCORE_HOSTINGSTARTUPASSEMBLIES`. It rejects unresolved values for those two variables. When EF copies project callbacks into a migration tool, the app and tool evaluate shared callbacks independently.
+The integration appends the connector to existing string values of `DOTNET_STARTUP_HOOKS` and `ASPNETCORE_HOSTINGSTARTUPASSEMBLIES`. It rejects unresolved values for those two variables.
+
+Aspire caches the environment on each callback. If resources share a callback, the selected resource evaluates its own copy. This keeps the connector out of other processes and preserves their startup settings.
 
 ## Build the package
 
@@ -68,9 +75,15 @@ dotnet test -c Release
 dotnet pack src/CSharpRepl.Aspire.Hosting -c Release -o artifacts
 ```
 
-To try the preview before publication, run these commands from the consuming AppHost directory. Replace the path with the absolute path to the local artifacts directory.
+## Install a local package
+
+Build the package or download the `.nupkg` from [GitHub Releases](https://github.com/jassanw/CSharpRepl.Aspire.Hosting/releases). Run these commands in your AppHost directory. Replace the example path with the directory that contains the package.
 
 ```shell
 dotnet package add CSharpRepl.Aspire.Hosting --version 0.1.0-preview.1 --no-restore
 dotnet restore -p:RestoreAdditionalProjectSources=/path/to/artifacts
 ```
+
+## License
+
+The [MIT license](https://github.com/jassanw/CSharpRepl.Aspire.Hosting/blob/main/LICENSE) covers this integration.

@@ -6,12 +6,17 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>CSharpRepl.Aspire.Hosting</PackageId>
     <Version>0.1.0-preview.1</Version>
-    <Authors>CSharpRepl.Aspire.Hosting contributors</Authors>
-    <Description>Independent integration to enable CSharpRepl connections to selected .NET resources in a local Aspire AppHost.</Description>
+    <Authors>Jassan Wirth</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/jassanw/CSharpRepl.Aspire.Hosting</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/jassanw/CSharpRepl.Aspire.Hosting</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Description>Call WithCSharpRepl() in your Aspire AppHost to inspect a running .NET app. The AppHost loads the connector on demand without a global CSharpRepl installation.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>aspire;hosting;csharprepl</PackageTags>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <PackageReference Include="Aspire.Hosting" Version="17.0.0" />
     <PackageReference Include="YamlDotNet" Version="18.1.2" />

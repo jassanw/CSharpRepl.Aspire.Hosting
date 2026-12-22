@@ -38,8 +38,8 @@ public static class CSharpReplResourceBuilderExtensions
 
         host.OnBeforeStart((startup, _) =>
         {
-            // EF copies the project callbacks to its tool. Aspire caches the full environment on each
-            // callback. Give shared callbacks independent caches before adding the project-only hook.
+            // Aspire caches the resolved environment on each callback instance.
+            // Isolate shared callbacks so only the selected resource gets the startup hook.
             var shared = startup.Model.Resources
                 .Where(resource => !ReferenceEquals(resource, builder.Resource))
                 .SelectMany(resource => resource.Annotations.OfType<EnvironmentCallbackAnnotation>())
