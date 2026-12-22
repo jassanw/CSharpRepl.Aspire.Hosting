@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DebugType>embedded</DebugType>
     <EnablePackageValidation>true</EnablePackageValidation>
     <PackageId>CSharpRepl.Aspire.Hosting</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>Jassan Wirth</Authors>
     <Copyright>Copyright (c) 2026 Jassan Wirth</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -17,9 +17,10 @@
     <Description>Call WithCSharpRepl() in your Aspire AppHost to inspect a running .NET app. The AppHost loads the connector on demand without a global CSharpRepl installation.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>aspire;apphost;hosting;csharprepl;repl;dotnet;diagnostics</PackageTags>
-    <PackageReleaseNotes>First stable release for Aspire 17 and .NET 11. Connect to selected local apps without installing CSharpRepl globally. The connector stays off until you enable it.</PackageReleaseNotes>
+    <PackageReleaseNotes>Supports .NET 10 and .NET 11 AppHosts and apps. Selects the connector for each project independently. Use TargetFramework to override detection.</PackageReleaseNotes>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="CSharpRepl.Aspire.Hosting.Tests" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <PackageReference Include="Aspire.Hosting" Version="17.0.0" />

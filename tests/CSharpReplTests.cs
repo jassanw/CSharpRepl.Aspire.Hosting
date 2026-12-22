@@ -51,6 +51,7 @@ public sealed class CSharpReplTests
         builder.Configuration["CSharpRepl:Enabled"] = "true";
         using var directory = new TemporaryHook();
         builder.Configuration["CSharpRepl:HookPath"] = directory.Path;
+        builder.Configuration["CSharpRepl:TargetFramework"] = "unsupported";
         var app = builder.AddExecutable("web", "dotnet", ".")
             .WithEnvironment(Hooks, "ExistingHook")
             .WithEnvironment(Assemblies, "ExistingAssembly")
@@ -96,6 +97,89 @@ public sealed class CSharpReplTests
         Assert.IsType<InvalidOperationException>(error);
     }
 
+    [Theory]
+    [InlineData("TargetFramework", "net10.0-windows", "CSharpRepl@0.9.2")]
+    [InlineData("TargetFrameworks", "net11.0", "CSharpRepl@0.9.4")]
+    public async Task SelectsConnectorForTheEvaluatedProject(string property, string target, string expected)
+    {
+        // Arrange
+        using var project = new TemporaryProject(property, target);
+
+        // Act
+        var tool = await CSharpReplHook.SelectToolAsync(null, project.Path, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(expected, tool);
+    }
+
+    [Theory]
+    [InlineData("net10.0;net11.0")]
+    [InlineData("net9.0")]
+    [InlineData("")]
+    public async Task RequiresAnOverrideWhenThereIsNoSingleSupportedTarget(string targets)
+    {
+        // Arrange
+        using var project = new TemporaryProject("TargetFrameworks", targets);
+
+        // Act
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            CSharpReplHook.SelectToolAsync(null, project.Path, TestContext.Current.CancellationToken));
+
+        // Assert
+        Assert.Contains(project.Path, error.Message);
+        Assert.Contains("CSharpRepl:TargetFramework", error.Message);
+    }
+
+    [Fact]
+    public async Task ExplicitTargetBypassesFailedProjectEvaluation()
+    {
+        // Arrange
+        var missing = System.IO.Path.Combine(AppContext.BaseDirectory, "missing.csproj");
+        var cancellation = TestContext.Current.CancellationToken;
+
+        // Act
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            CSharpReplHook.SelectToolAsync(null, missing, cancellation));
+        var tool = await CSharpReplHook.SelectToolAsync("net10.0", missing, cancellation);
+
+        // Assert
+        Assert.Contains("CSharpRepl:TargetFramework", error.Message);
+        Assert.Equal("CSharpRepl@0.9.2", tool);
+    }
+
+    [Theory]
+    [InlineData(null, "CSharpRepl@0.9.4")]
+    [InlineData("net10.0", "CSharpRepl@0.9.2")]
+    public async Task ExecutablesDefaultToNet11UnlessOverridden(string? target, string expected)
+    {
+        // Act
+        var tool = await CSharpReplHook.SelectToolAsync(target, null, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(expected, tool);
+    }
+
+    [Fact]
+    public async Task ResourceOverrideTakesPrecedenceOverConfiguredTarget()
+    {
+        // Arrange
+        var builder = DistributedApplication.CreateBuilder(["--environment", "Development"]);
+        builder.Configuration["CSharpRepl:Enabled"] = "true";
+        builder.Configuration["CSharpRepl:TargetFramework"] = "net8.0";
+        var first = builder.AddExecutable("first", "dotnet", ".").WithCSharpRepl();
+        var second = builder.AddExecutable("second", "dotnet", ".")
+            .WithCSharpRepl(options => options.TargetFramework = "net9.0");
+
+        // Act
+        await PublishBeforeStartAsync(builder);
+        var configured = await Assert.ThrowsAsync<InvalidOperationException>(() => EnvironmentForAsync(first));
+        var overridden = await Assert.ThrowsAsync<InvalidOperationException>(() => EnvironmentForAsync(second));
+
+        // Assert
+        Assert.Contains("net8.0", configured.Message);
+        Assert.Contains("net9.0", overridden.Message);
+    }
+
     private static async Task PublishBeforeStartAsync(IDistributedApplicationBuilder builder)
     {
         // The startup event validates DCP paths even though these tests never start a process.
@@ -113,6 +197,23 @@ public sealed class CSharpReplTests
             .BuildAsync(app.ApplicationBuilder.ExecutionContext, NullLogger.Instance, TestContext.Current.CancellationToken);
 
         return result.EnvironmentVariables.ToDictionary();
+    }
+
+    private sealed class TemporaryProject : IDisposable
+    {
+        private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory();
+
+        public TemporaryProject(string property, string target)
+        {
+            Path = System.IO.Path.Combine(directory.FullName, "Sample App.csproj");
+            File.WriteAllText(Path, """<Project Sdk="Microsoft.NET.Sdk" />""");
+            File.WriteAllText(System.IO.Path.Combine(directory.FullName, "Directory.Build.props"),
+                $"<Project><PropertyGroup><{property}>{target}</{property}></PropertyGroup></Project>");
+        }
+
+        public string Path { get; }
+
+        public void Dispose() => directory.Delete(recursive: true);
     }
 
     private sealed class TemporaryHook : IDisposable

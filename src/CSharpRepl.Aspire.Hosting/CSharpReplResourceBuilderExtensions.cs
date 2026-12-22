@@ -27,6 +27,7 @@ public static class CSharpReplResourceBuilderExtensions
         var options = new CSharpReplOptions
         {
             Enabled = host.Configuration.GetValue<bool>("CSharpRepl:Enabled"),
+            TargetFramework = host.Configuration["CSharpRepl:TargetFramework"],
             HookPath = host.Configuration["CSharpRepl:HookPath"]
         };
         configure?.Invoke(options);
@@ -67,7 +68,7 @@ public static class CSharpReplResourceBuilderExtensions
                 return;
             }
 
-            var hook = await CSharpReplHook.ResolveAsync(options.HookPath, context.CancellationToken);
+            var hook = await CSharpReplHook.ResolveAsync(options, builder.Resource, context.CancellationToken);
             var variables = context.EnvironmentVariables;
             const string hooks = "DOTNET_STARTUP_HOOKS";
             const string assemblies = "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES";
