@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/CSharpRepl.Aspire.Hosting/CSharpRepl.Aspire.Hosting.csproj" />
+  <Project Path="tests/CSharpRepl.Aspire.Hosting.Tests.csproj" />
+</Solution>

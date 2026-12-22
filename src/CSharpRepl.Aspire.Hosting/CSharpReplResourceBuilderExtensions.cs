@@ -36,10 +36,33 @@ public static class CSharpReplResourceBuilderExtensions
             return builder;
         }
 
-        return builder.WithEnvironment(async context =>
+        host.OnBeforeStart((startup, _) =>
         {
-            // EF migration resources can inherit the project's environment callbacks.
-            if (!ReferenceEquals(context.Resource, builder.Resource))
+            // EF copies the project callbacks to its tool. Aspire caches the full environment on each
+            // callback. Give shared callbacks independent caches before adding the project-only hook.
+            var shared = startup.Model.Resources
+                .Where(resource => !ReferenceEquals(resource, builder.Resource))
+                .SelectMany(resource => resource.Annotations.OfType<EnvironmentCallbackAnnotation>())
+                .ToHashSet(ReferenceEqualityComparer.Instance);
+
+            var annotations = builder.Resource.Annotations;
+            for (var i = 0; i < annotations.Count; i++)
+            {
+                if (annotations[i] is EnvironmentCallbackAnnotation callback && shared.Contains(callback))
+                {
+                    annotations[i] = new EnvironmentCallbackAnnotation(callback.Callback);
+                }
+            }
+
+            builder.WithEnvironment(ConfigureEnvironmentAsync);
+            return Task.CompletedTask;
+        });
+
+        return builder;
+
+        async Task ConfigureEnvironmentAsync(EnvironmentCallbackContext context)
+        {
+            if (!context.ExecutionContext.IsRunMode || !ReferenceEquals(context.Resource, builder.Resource))
             {
                 return;
             }
@@ -71,6 +94,6 @@ public static class CSharpReplResourceBuilderExtensions
 
                 return list.Split(separator).Contains(value, comparer) ? list : list + separator + value;
             }
-        });
+        }
     }
 }

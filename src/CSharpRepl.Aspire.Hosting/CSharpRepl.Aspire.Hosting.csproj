@@ -6,10 +6,14 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>CSharpRepl.Aspire.Hosting</PackageId>
     <Version>0.1.0-preview.1</Version>
-    <Description>Enable CSharpRepl connections to selected .NET resources in a local Aspire AppHost.</Description>
+    <Authors>CSharpRepl.Aspire.Hosting contributors</Authors>
+    <Description>Independent integration to enable CSharpRepl connections to selected .NET resources in a local Aspire AppHost.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>aspire;hosting;csharprepl</PackageTags>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
     <PackageReference Include="Aspire.Hosting" Version="17.0.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>
