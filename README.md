@@ -9,8 +9,6 @@ This is an independent community integration. The package contains no CSharpRepl
 
 > **Use only on a trusted development machine.** A connected client can run arbitrary C# with the app's privileges and access its data and credentials. Never enable it for production workloads.
 
-> **Upgrading to 1.2.0?** The AppHost now honors `Enabled = true` in every environment, including `Production`. Earlier versions restricted it to `Development` and `Local`. Review shared settings and code overrides before upgrading. The connector stays off by default and Aspire always skips it during publish.
-
 ## Connect to your app
 
 Use an Aspire 17 AppHost and local apps targeting .NET 10 or .NET 11. Install the SDK that can build your solution and the runtime for each app. A solution containing a .NET 11 project needs the .NET 11 SDK. The connector requires a local file path, so containers and remote hosts are unsupported.
