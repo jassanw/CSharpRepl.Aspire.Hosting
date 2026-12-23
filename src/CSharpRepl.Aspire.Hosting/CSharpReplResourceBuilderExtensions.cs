@@ -1,6 +1,5 @@
 using Aspire.Hosting.ApplicationModel;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
 
 namespace Aspire.Hosting;
 
@@ -8,7 +7,7 @@ namespace Aspire.Hosting;
 public static class CSharpReplResourceBuilderExtensions
 {
     /// <summary>
-    /// Adds the CSharpRepl startup hook to this resource when enabled in a Development or Local AppHost run.
+    /// Adds the CSharpRepl startup hook to this resource when enabled in any AppHost environment. Publish mode skips the hook.
     /// </summary>
     /// <param name="builder">The .NET resource to connect to.</param>
     /// <param name="configure">Optional overrides for the AppHost's CSharpRepl configuration.</param>
@@ -18,8 +17,7 @@ public static class CSharpReplResourceBuilderExtensions
         where T : IResourceWithEnvironment
     {
         var host = builder.ApplicationBuilder;
-        if (!host.ExecutionContext.IsRunMode ||
-            !(host.Environment.IsDevelopment() || host.Environment.IsEnvironment("Local")))
+        if (!host.ExecutionContext.IsRunMode)
         {
             return builder;
         }

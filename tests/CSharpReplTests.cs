@@ -12,10 +12,11 @@ public sealed class CSharpReplTests
     private const string Assemblies = "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES";
 
     [Theory]
-    [InlineData("Development", false, false)]
-    [InlineData("Production", true, false)]
-    [InlineData("Local", true, true)]
-    public async Task InactiveRunsNeverResolveOrInjectTheHook(string environment, bool enable, bool publish)
+    [InlineData("Development", null, false)]
+    [InlineData("Production", "false", false)]
+    [InlineData("Local", "true", true)]
+    [InlineData("Integration", "true", true)]
+    public async Task DisabledAndPublishRunsSkipHookDiscovery(string environment, string? enabled, bool publish)
     {
         // Arrange
         List<string> args = ["--environment", environment];
@@ -26,10 +27,7 @@ public sealed class CSharpReplTests
 
         var builder = DistributedApplication.CreateBuilder(args.ToArray());
         builder.Configuration["CSharpRepl:HookPath"] = "invalid";
-        if (enable)
-        {
-            builder.Configuration["CSharpRepl:Enabled"] = "true";
-        }
+        builder.Configuration["CSharpRepl:Enabled"] = enabled;
 
         // Act
         var app = builder.AddExecutable("web", "dotnet", ".").WithCSharpRepl();
@@ -39,6 +37,55 @@ public sealed class CSharpReplTests
         // Assert
         Assert.DoesNotContain(Hooks, variables.Keys);
         Assert.DoesNotContain(Assemblies, variables.Keys);
+    }
+
+    [Theory]
+    [InlineData("Development")]
+    [InlineData("Local")]
+    [InlineData("Production")]
+    [InlineData("Integration")]
+    public async Task EnabledRunsInjectTheHookRegardlessOfAppHostEnvironment(string environment)
+    {
+        // Arrange
+        using var directory = new TemporaryHook();
+        var builder = DistributedApplication.CreateBuilder(["--environment", environment]);
+        builder.Configuration["CSharpRepl:Enabled"] = "true";
+        builder.Configuration["CSharpRepl:HookPath"] = directory.Path;
+
+        // Act
+        var app = builder.AddExecutable("web", "dotnet", ".").WithCSharpRepl();
+        await PublishBeforeStartAsync(builder);
+        var variables = await EnvironmentForAsync(app);
+
+        // Assert
+        Assert.Equal(directory.Path, variables[Hooks]);
+        Assert.Equal("CSharpRepl.InjectedHook", variables[Assemblies]);
+    }
+
+    [Fact]
+    public async Task ResourceOptionsCanEnableOrDisableTheConnectorInACustomEnvironment()
+    {
+        // Arrange
+        using var directory = new TemporaryHook();
+        var builder = DistributedApplication.CreateBuilder(["--environment", "Testing"]);
+        builder.Configuration["CSharpRepl:HookPath"] = directory.Path;
+        builder.Configuration["CSharpRepl:Enabled"] = "false";
+        var selected = builder.AddExecutable("selected", "dotnet", ".")
+            .WithCSharpRepl(options => options.Enabled = true);
+        builder.Configuration["CSharpRepl:Enabled"] = "true";
+        var excluded = builder.AddExecutable("excluded", "dotnet", ".")
+            .WithCSharpRepl(options => options.Enabled = false);
+
+        // Act
+        await PublishBeforeStartAsync(builder);
+        var enabled = await EnvironmentForAsync(selected);
+        var disabled = await EnvironmentForAsync(excluded);
+
+        // Assert
+        Assert.Equal(directory.Path, enabled[Hooks]);
+        Assert.Equal("CSharpRepl.InjectedHook", enabled[Assemblies]);
+        Assert.DoesNotContain(Hooks, disabled.Keys);
+        Assert.DoesNotContain(Assemblies, disabled.Keys);
     }
 
     [Theory]

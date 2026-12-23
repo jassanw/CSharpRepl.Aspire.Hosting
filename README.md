@@ -9,6 +9,8 @@ This is an independent community integration. The package contains no CSharpRepl
 
 > **Use only on a trusted development machine.** A connected client can run arbitrary C# with the app's privileges and access its data and credentials. Never enable it for production workloads.
 
+> **Upgrading to 1.2.0?** The AppHost now honors `Enabled = true` in every environment, including `Production`. Earlier versions restricted it to `Development` and `Local`. Review shared settings and code overrides before upgrading. The connector stays off by default and Aspire always skips it during publish.
+
 ## Connect to your app
 
 Use an Aspire 17 AppHost and local apps targeting .NET 10 or .NET 11. Install the SDK that can build your solution and the runtime for each app. A solution containing a .NET 11 project needs the .NET 11 SDK. The connector requires a local file path, so containers and remote hosts are unsupported.
@@ -30,7 +32,7 @@ Use an Aspire 17 AppHost and local apps targeting .NET 10 or .NET 11. Install th
    builder.Build().Run();
    ```
 
-3. Start the AppHost in the `Development` or `Local` environment. Opt in for this run from the AppHost directory.
+3. From the AppHost directory, enable the connector for this run.
 
    ```shell
    aspire start -- --CSharpRepl:Enabled=true
@@ -52,7 +54,7 @@ Use an Aspire 17 AppHost and local apps targeting .NET 10 or .NET 11. Install th
    dotnet tool exec CSharpRepl@0.9.4 -- connect 1234
    ```
 
-5. Evaluate `Environment.ProcessId` in the REPL. Type `exit` to detach. Restart the AppHost without the opt-in flag to disable the connector.
+5. Evaluate `Environment.ProcessId` in the REPL. Type `exit` to detach. If you enabled the connector only with the command-line flag, restart the AppHost without it to disable the connector.
 
 ## Run .NET 10 and .NET 11 apps together
 
@@ -78,11 +80,21 @@ For executables without project metadata, the default stays at .NET 11. Use the 
 
 | AppHost setting | Default | Effect |
 | --- | --- | --- |
-| `CSharpRepl:Enabled` | `false` | Enables marked resources for local runs only. Publish mode always skips the hook. |
+| `CSharpRepl:Enabled` | `false` | Enables marked resources in run mode regardless of the AppHost environment. Publish mode always skips the hook. |
 | `CSharpRepl:TargetFramework` | Automatic | Sets `net10.0` or `net11.0` for all marked resources. Per-resource options take precedence. |
 | `CSharpRepl:HookPath` | Unset | Skips framework detection and tool discovery. Overrides the hook with an absolute path to a trusted `CSharpRepl.InjectedHook.dll`. Keep the complete connector directory together. |
 
-To enable the connector on every local run of one app, set `Enabled` in code. This overrides the configuration setting for everyone who runs this AppHost in `Development` or `Local`.
+To opt in for development runs, put this setting in the AppHost's `appsettings.Development.json` and leave it out of shared `appsettings.json`.
+
+```json
+{
+  "CSharpRepl": {
+    "Enabled": true
+  }
+}
+```
+
+You can also set `Enabled` on one resource. This overrides configuration for that resource on every run, even when the AppHost setting is `false`. Use `options.Enabled = false` to exclude a resource when the AppHost setting is `true`.
 
 ```csharp
 builder.AddDotnetProject("api", "../Api/Api.csproj")
